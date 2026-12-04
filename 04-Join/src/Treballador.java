@@ -18,6 +18,33 @@ public class Treballador extends Thread {
         this.rnd = new Random();
     }
 
+    public void cobra() {
+        this.cobrat += this.sou_anual_brut / 12.0f;
+    }
+
+    public void pagaImpostos() {
+        float souMensual = this.sou_anual_brut / 12.0f;
+        this.cobrat -= souMensual * 0.24f;
+    }
+
+    @Override
+    public void run() {
+        while (edat_actual < edat_fi_treball) {
+            if (edat_actual >= edat_inici_treball) {
+                for (int mes = 0; mes < 12; mes++) {
+                    cobra();
+                    pagaImpostos();
+                }
+            }
+            edat_actual++;
+            try {
+                Thread.sleep(rnd.nextInt(10));
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
     public float getCobrat() {
         return cobrat;
     }
