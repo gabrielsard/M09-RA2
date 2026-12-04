@@ -20,10 +20,12 @@ public class Soci extends Thread {
     public void run() {
         for (int mes = 0; mes < maxAnys * 12; mes++) {
 
-            if (mes % 2 == 0) {
-                compte.setSaldo(compte.getSaldo() + aportacio);
-            } else {
-                compte.setSaldo(compte.getSaldo() - aportacio);
+            synchronized (compte) {
+                if (mes % 2 == 0) {
+                    compte.setSaldo(compte.getSaldo() + aportacio);
+                } else {
+                    compte.setSaldo(compte.getSaldo() - aportacio);
+                }
             }
 
             try {
