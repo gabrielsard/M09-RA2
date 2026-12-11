@@ -39,7 +39,6 @@ public class Filosof extends Thread {
     public void pensar() {
         System.out.println("Filòsof: " + getName() + " pensant");
         try {
-            // Espera aleatoria entre 1s y 2s (1000 a 2000 ms)
             Thread.sleep(random.nextInt(1001) + 1000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -47,7 +46,29 @@ public class Filosof extends Thread {
     }
 
     public void menjar() {
-        //TODO 
+        if (!forquillaEsquerra.isEnUs()) {
+            forquillaEsquerra.setEnUs(true);
+            System.out.println("Filòsof: " + getName() + " agafa la forquilla esquerra " + forquillaEsquerra.getNumero());
+
+            if (!forquillaDreta.isEnUs()) {
+                forquillaDreta.setEnUs(true);
+                System.out.println("Filòsof: " + getName() + " agafa la forquilla dreta " + forquillaDreta.getNumero());
+                System.out.println("Filòsof: " + getName() + " menja");
+
+                try {
+                    Thread.sleep(random.nextInt(1001) + 1000);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+
+                forquillaDreta.setEnUs(false);
+                forquillaEsquerra.setEnUs(false);
+                System.out.println("Filòsof: " + getName() + " ha acabat de menjar");
+            } else {
+                forquillaEsquerra.setEnUs(false);
+                System.out.println("Filòsof: " + getName() + " deixa l'esquerra (" + forquillaEsquerra.getNumero() + ") i espera (dreta ocupada)");
+            }
+        }
     }
 
     @Override
