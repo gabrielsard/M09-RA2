@@ -61,4 +61,44 @@ public class Filosof extends Thread {
             pensar();
         }
     }
+    
+    public void agafarForquillaEsquerra() {
+        System.out.println(getName() + " intenta agafar forquilla esquerra");
+        synchronized (forquillaEsquerra) {
+            while (forquillaEsquerra.getPropietari() != Forquilla.LLIURE) {
+                System.out.println(getName() + " espera forquilla esq en mans de:" + forquillaEsquerra.getPropietari());
+                try {
+                    forquillaEsquerra.wait();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+            forquillaEsquerra.setPropietari(numComensal);
+        }
+    }
+
+    public boolean agafarForquillaDreta() {
+        synchronized (forquillaDreta) {
+            if (forquillaDreta.getPropietari() == Forquilla.LLIURE) {
+                forquillaDreta.setPropietari(numComensal);
+                return true;
+            }
+            return false;
+        }
+    }
+
+    public void deixarForquilles() {
+        synchronized (forquillaEsquerra) {
+            if (forquillaEsquerra.getPropietari() == numComensal) {
+                forquillaEsquerra.setPropietari(Forquilla.LLIURE);
+                forquillaEsquerra.notifyAll();
+            }
+        }
+        synchronized (forquillaDreta) {
+            if (forquillaDreta.getPropietari() == numComensal) {
+                forquillaDreta.setPropietari(Forquilla.LLIURE);
+                forquillaDreta.notifyAll();
+            }
+        }
+    }
 }
