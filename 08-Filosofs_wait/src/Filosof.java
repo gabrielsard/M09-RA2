@@ -42,26 +42,6 @@ public class Filosof extends Thread {
         this.gana = gana;
     }
 
-    public void pensar() {
-        System.out.println(getName() + " pensant");
-        try {
-            Thread.sleep(random.nextInt(1001) + 1000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-    }
-
-    public void menjar() {
-    }
-
-    @Override
-    public void run() {
-        while (true) {
-            menjar();
-            pensar();
-        }
-    }
-    
     public void agafarForquillaEsquerra() {
         System.out.println(getName() + " intenta agafar forquilla esquerra");
         synchronized (forquillaEsquerra) {
@@ -87,6 +67,27 @@ public class Filosof extends Thread {
         }
     }
 
+    public void agafarForquilles() {
+        boolean teForquilles = false;
+        while (!teForquilles) {
+            agafarForquillaEsquerra();
+            if (agafarForquillaDreta()) {
+                teForquilles = true;
+                System.out.println(getName() + " té forquilles esq (" + forquillaEsquerra.getNumero()
+                        + ") dreta (" + forquillaDreta.getNumero() + ") i gana:" + gana);
+            } else {
+                deixarForquilles();
+                gana++;
+                try {
+                    // Espera entre 0,5s y 1s antes de reintentar
+                    Thread.sleep(random.nextInt(501) + 500);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+    }
+
     public void deixarForquilles() {
         synchronized (forquillaEsquerra) {
             if (forquillaEsquerra.getPropietari() == numComensal) {
@@ -99,6 +100,38 @@ public class Filosof extends Thread {
                 forquillaDreta.setPropietari(Forquilla.LLIURE);
                 forquillaDreta.notifyAll();
             }
+        }
+    }
+
+    public void menjar() {
+        agafarForquilles();
+        System.out.println(getName() + " menja");
+        gana = 0;
+        try {
+            // Come entre 1s y 2s
+            Thread.sleep(random.nextInt(1001) + 1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        System.out.println(getName() + " ha acabat de menjar");
+        deixarForquilles();
+    }
+
+    public void pensar() {
+        System.out.println(getName() + " pensant");
+        try {
+            // Piensa entre 1s y 2s
+            Thread.sleep(random.nextInt(1001) + 1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    @Override
+    public void run() {
+        while (true) {
+            menjar();
+            pensar();
         }
     }
 }
